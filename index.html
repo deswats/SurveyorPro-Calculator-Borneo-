@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SurveyPro — Field Engineering Suite</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700&display=swap');
+
+:root {
+  --bg:       #0d1117;
+  --surface:  #161b22;
+  --surface2: #1c2230;
+  --border:   #2a3545;
+  --border2:  #364256;
+  --accent:   #f0820a;
+  --accent2:  #ffaa44;
+  --blue:     #3b8de0;
+  --green:    #2ea87e;
+  --red:      #e05050;
+  --text:     #c9d1d9;
+  --muted:    #6e7e95;
+  --dim:      #3d4f63;
+  --mono:     'Share Tech Mono', monospace;
+  --head:     'Rajdhani', sans-serif;
+  --body:     'Barlow Condensed', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:15px;
+  min-height:100vh;
+  line-height:1.5;
+}
+
+/* Grid background */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(240,130,10,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240,130,10,0.03) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+
+/* ── Layout ── */
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── Header ── */
+.topbar{
+  background:rgba(13,17,23,0.97);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:56px;
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(8px);
+}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{
+  width:32px;height:32px;
+  background:var(--accent);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:#000;font-weight:700;font-family:var(--mono);
+}
+.logo-text{font-family:var(--head);font-size:1.35rem;font-weight:700;letter-spacing:0.05em;color:#fff;}
+.logo-text span{color:var(--accent);}
+.topbar-meta{font-family:var(--mono);font-size:0.68rem;color:var(--muted);letter-spacing:0.08em;}
+
+/* ── Nav tabs ── */
+.nav{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;overflow-x:auto;
+  scrollbar-width:none;
+  padding:0 16px;
+  gap:2px;
+}
+.nav::-webkit-scrollbar{display:none;}
+.nav-tab{
+  font-family:var(--head);font-size:0.82rem;font-weight:600;
+  letter-spacing:0.06em;text-transform:uppercase;
+  padding:12px 20px;cursor:pointer;
+  border-bottom:2px solid transparent;
+  color:var(--muted);white-space:nowrap;
+  transition:all 0.2s;
+  display:flex;align-items:center;gap:8px;
+  background:none;border-top:none;border-left:none;border-right:none;
+}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-num{
+  width:20px;height:20px;border-radius:2px;
+  background:var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:0.65rem;color:var(--muted);
+  transition:all 0.2s;
+}
+.nav-tab.active .tab-num{background:rgba(240,130,10,0.2);color:var(--accent);}
+
+/* ── Main content ── */
+.main{flex:1;padding:28px 24px;max-width:1100px;margin:0 auto;width:100%;}
+
+.tool-panel{display:none;}
+.tool-panel.active{display:block;animation:panelIn 0.25s ease;}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── Panel header ── */
+.panel-header{
+  display:flex;align-items:flex-start;gap:16px;
+  margin-bottom:24px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--border);
+}
+.panel-icon{
+  width:44px;height:44px;flex-shrink:0;
+  background:rgba(240,130,10,0.1);
+  border:1px solid rgba(240,130,10,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;
+}
+.panel-title h2{font-family:var(--head);font-size:1.4rem;font-weight:700;letter-spacing:0.04em;color:#fff;margin-bottom:2px;}
+.panel-title p{font-size:0.82rem;color:var(--muted);letter-spacing:0.02em;}
+
+/* ── Cards ── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:20px;
+  margin-bottom:16px;
+}
+.card-title{
+  font-family:var(--head);font-size:0.78rem;font-weight:600;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── Form grid ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.form-grid.col3{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
+.form-grid.col2{grid-template-columns:repeat(2,1fr);}
+
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{
+  font-family:var(--mono);font-size:0.65rem;
+  letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;
+}
+.field input,.field select{
+  background:var(--bg);
+  border:1px solid var(--border2);
+  color:var(--text);
+  font-family:var(--mono);font-size:0.85rem;
+  padding:9px 12px;
+  outline:none;
+  transition:border-color 0.15s;
+  width:100%;
+  -moz-appearance:textfield;
+}
+.field input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);}
+.field select{cursor:pointer;}
+.field select option{background:var(--surface);}
+
+/* Bearing DMS fields */
+.dms-row{display:flex;gap:6px;align-items:center;}
+.dms-row input{flex:1;min-width:0;}
+.dms-sep{font-family:var(--mono);font-size:0.75rem;color:var(--muted);}
+
+/* ── Buttons ── */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
+.btn{
+  font-family:var(--head);font-size:0.82rem;font-weight:600;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:10px 24px;cursor:pointer;border:none;
+  transition:all 0.18s;display:flex;align-items:center;gap:8px;
+}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);}
+.btn-secondary{background:var(--surface2);border:1px solid var(--border2);color:var(--text);}
+.btn-secondary:hover{border-color:var(--muted);}
+.btn-add{background:rgba(46,168,126,0.15);border:1px solid rgba(46,168,126,0.4);color:var(--green);}
+.btn-add:hover{background:rgba(46,168,126,0.25);}
+.btn-danger{background:rgba(224,80,80,0.12);border:1px solid rgba(224,80,80,0.35);color:var(--red);}
+.btn-danger:hover{background:rgba(224,80,80,0.22);}
+
+/* ── Result block ── */
+.result-block{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  padding:16px 20px;
+  margin-top:16px;
+  display:none;
+}
+.result-block.show{display:block;animation:panelIn 0.2s ease;}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 20px;}
+.result-item label{font-family:var(--mono);font-size:0.6rem;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;}
+.result-item .val{font-family:var(--mono);font-size:1.05rem;color:var(--accent2);margin-top:2px;word-break:break-all;}
+.result-item .val.big{font-size:1.25rem;}
+.result-error{color:var(--red);font-family:var(--mono);font-size:0.82rem;}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto;margin-top:12px;}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.78rem;}
+thead th{
+  background:var(--surface2);
+  color:var(--accent);
+  font-family:var(--head);font-size:0.68rem;
+  letter-spacing:0.12em;text-transform:uppercase;
+  padding:8px 12px;
+  border:1px solid var(--border);
+  text-align:left;white-space:nowrap;
+}
+tbody td{
+  padding:7px 12px;border:1px solid var(--border);
+  color:var(--text);vertical-align:middle;white-space:nowrap;
+}
+tbody tr:nth-child(even){background:rgba(255,255,255,0.02);}
+tbody tr:hover{background:rgba(240,130,10,0.06);}
+.td-num{color:var(--accent2);}
+.td-badge{
+  display:inline-block;padding:2px 8px;font-size:0.65rem;
+  background:rgba(59,141,224,0.15);border:1px solid rgba(59,141,224,0.3);color:var(--blue);
+}
+.td-badge.green{background:rgba(46,168,126,0.15);border-color:rgba(46,168,126,0.3);color:var(--green);}
+.td-badge.orange{background:rgba(240,130,10,0.15);border-color:rgba(240,130,10,0.3);color:var(--accent);}
+
+/* ── IP row (road) ── */
+.ip-row{
+  display:flex;gap:10px;align-items:flex-end;
+  padding:14px;background:rgba(255,255,255,0.02);
+  border:1px solid var(--border);margin-bottom:8px;
+}
+.ip-row .field{flex:1;min-width:120px;}
+.ip-index{
+  font-family:var(--mono);font-size:0.65rem;color:var(--muted);
+  width:30px;text-align:center;flex-shrink:0;padding-bottom:10px;
+}
+
+/* ── Divider ── */
+.divider{height:1px;background:var(--border);margin:20px 0;}
+
+/* ── Info note ── */
+.note{
+  display:flex;gap:10px;
+  background:rgba(59,141,224,0.07);
+  border:1px solid rgba(59,141,224,0.2);
+  padding:12px 16px;margin-bottom:16px;font-size:0.82rem;color:rgba(200,220,255,0.7);
+}
+.note-icon{color:var(--blue);flex-shrink:0;margin-top:1px;}
+
+/* ── Copy button ── */
+.copy-btn{
+  font-family:var(--mono);font-size:0.62rem;letter-spacing:0.08em;
+  background:var(--surface2);border:1px solid var(--border2);
+  color:var(--muted);padding:4px 10px;cursor:pointer;
+  transition:all 0.15s;
+}
+.copy-btn:hover{color:var(--text);border-color:var(--muted);}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .main{padding:16px 12px;}
+  .form-grid{grid-template-columns:1fr 1fr;}
+  .panel-header{gap:12px;}
+  .topbar{padding:0 14px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">S</div>
+    <span class="logo-text"><span>Survey</span>Pro</span>
+  </div>
+  <span class="topbar-meta">FIELD ENGINEERING SUITE v2.0 · BORNEO EDITION &nbsp;|&nbsp; Created by <span style="color:var(--accent)">Desmond Watson</span> · Kota Kinabalu, Sabah</span>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-tab active" onclick="switchTab(0)"><span class="tab-num">01</span>Brg→Coord</button>
+  <button class="nav-tab" onclick="switchTab(1)"><span class="tab-num">02</span>Coord→Brg</button>
+  <button class="nav-tab" onclick="switchTab(2)"><span class="tab-num">03</span>Timbalai→WGS84</button>
+  <button class="nav-tab" onclick="switchTab(3)"><span class="tab-num">04</span>WGS84→Timbalai</button>
+  <button class="nav-tab" onclick="switchTab(4)"><span class="tab-num">05</span>Road Alignment</button>
+  <button class="nav-tab" onclick="switchTab(5)"><span class="tab-num">06</span>Missing Line</button>
+</nav>
+
+<main class="main">
+
+<!-- ══════════════════════════════════════════════
+     TOOL 1: BEARING + DISTANCE → COORDINATE
+══════════════════════════════════════════════ -->
+<div class="tool-panel active" id="panel-0">
+  <div class="panel-header">
+    <div class="panel-icon">📐</div>
+    <div class="panel-title">
+      <h2>Bearing &amp; Distance → Coordinate</h2>
+      <p>Compute destination coordinate from a known point, bearing, and distance</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Known Point (From)</div>
+    <div class="form-grid">
+      <div class="field"><label>Easting (E) — m</label><input type="number" id="bd-e" placeholder="e.g. 437500.000" step="0.001"></div>
+      <div class="field"><label>Northing (N) — m</label><input type="number" id="bd-n" placeholder="e.g. 553200.000" step="0.001"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bearing</div>
+    <div class="form-grid col2">
+      <div class="field">
+        <label>Format</label>
+        <select id="bd-brg-fmt" onchange="updateBrgUI('bd')">
+          <option value="dms">DMS (° ' ")</option>
+          <option value="dd">Decimal Degrees</option>
+          <option value="grad">Grads (gon)</option>
+          <option value="rad">Radians</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Quadrant / Direction</label>
+        <select id="bd-quad">
+          <option value="none">Whole-circle bearing (WCB)</option>
+          <option value="NE">N–E (NE quadrant)</option>
+          <option value="SE">S–E (SE quadrant)</option>
+          <option value="SW">S–W (SW quadrant)</option>
+          <option value="NW">N–W (NW quadrant)</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px" id="bd-brg-wrap">
+      <div class="field" id="bd-dms-field">
+        <label>Bearing (DDD° MM' SS.ss")</label>
+        <div class="dms-row">
+          <input type="number" id="bd-deg" placeholder="000" min="0" max="359" step="1" style="max-width:70px">
+          <span class="dms-sep">°</span>
+          <input type="number" id="bd-min" placeholder="00" min="0" max="59" step="1" style="max-width:60px">
+          <span class="dms-sep">'</span>
+          <input type="number" id="bd-sec" placeholder="00.000" min="0" max="59.9999" step="0.001" style="max-width:90px">
+          <span class="dms-sep">"</span>
+        </div>
+      </div>
+      <div class="field" id="bd-dd-field" style="display:none"><label>Bearing (decimal degrees)</label><input type="number" id="bd-dd" placeholder="e.g. 123.456789" step="0.000001"></div>
+      <div class="field" id="bd-grad-field" style="display:none"><label>Bearing (grads / gon)</label><input type="number" id="bd-grad" placeholder="e.g. 137.174" step="0.0001"></div>
+      <div class="field" id="bd-rad-field" style="display:none"><label>Bearing (radians)</label><input type="number" id="bd-rad-val" placeholder="e.g. 2.15476" step="0.000001"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Distance</div>
+    <div class="form-grid">
+      <div class="field"><label>Horizontal Distance (m)</label><input type="number" id="bd-dist" placeholder="e.g. 125.450" step="0.001"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcBD()">⟶ Calculate Coordinate</button>
+    <button class="btn btn-secondary" onclick="clearPanel('bd')">Clear</button>
+  </div>
+
+  <div class="result-block" id="bd-result">
+    <div class="card-title">Result</div>
+    <div class="result-grid">
+      <div class="result-item"><label>To Easting (E)</label><div class="val big" id="bd-res-e">—</div></div>
+      <div class="result-item"><label>To Northing (N)</label><div class="val big" id="bd-res-n">—</div></div>
+      <div class="result-item"><label>Bearing (WCB)</label><div class="val" id="bd-res-brg">—</div></div>
+      <div class="result-item"><label>Bearing (DMS)</label><div class="val" id="bd-res-dms">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOOL 2: COORDINATES → BEARING + DISTANCE
+══════════════════════════════════════════════ -->
+<div class="tool-panel" id="panel-1">
+  <div class="panel-header">
+    <div class="panel-icon">📏</div>
+    <div class="panel-title">
+      <h2>Coordinates → Bearing &amp; Distance</h2>
+      <p>Compute bearing and distance between two known points</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-title">Point A (From)</div>
+      <div class="field" style="margin-bottom:12px"><label>Easting (E) — m</label><input type="number" id="cb-e1" placeholder="437500.000" step="0.001"></div>
+      <div class="field"><label>Northing (N) — m</label><input type="number" id="cb-n1" placeholder="553200.000" step="0.001"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Point B (To)</div>
+      <div class="field" style="margin-bottom:12px"><label>Easting (E) — m</label><input type="number" id="cb-e2" placeholder="437800.000" step="0.001"></div>
+      <div class="field"><label>Northing (N) — m</label><input type="number" id="cb-n2" placeholder="553500.000" step="0.001"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcCB()">⟶ Calculate Bearing &amp; Distance</button>
+    <button class="btn btn-secondary" onclick="clearPanel('cb')">Clear</button>
+  </div>
+
+  <div class="result-block" id="cb-result">
+    <div class="card-title">Result — A → B</div>
+    <div class="result-grid">
+      <div class="result-item"><label>Horizontal Distance</label><div class="val big" id="cb-dist">—</div></div>
+      <div class="result-item"><label>Whole-Circle Bearing</label><div class="val big" id="cb-wcb">—</div></div>
+      <div class="result-item"><label>Bearing (DMS)</label><div class="val" id="cb-dms">—</div></div>
+      <div class="result-item"><label>Quadrant Bearing</label><div class="val" id="cb-quad">—</div></div>
+      <div class="result-item"><label>ΔE (East diff)</label><div class="val" id="cb-de">—</div></div>
+      <div class="result-item"><label>ΔN (North diff)</label><div class="val" id="cb-dn">—</div></div>
+      <div class="result-item"><label>Back Bearing (WCB)</label><div class="val" id="cb-back">—</div></div>
+      <div class="result-item"><label>Back Bearing (DMS)</label><div class="val" id="cb-back-dms">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOOL 3: TIMBALAI → WGS84
+══════════════════════════════════════════════ -->
+<div class="tool-panel" id="panel-2">
+  <div class="panel-header">
+    <div class="panel-icon">🌐</div>
+    <div class="panel-title">
+      <h2>Timbalai 1948 → WGS84</h2>
+      <p>Datum transformation: Timbalai RSO (Borneo) to WGS84 geographic coordinates</p>
+    </div>
+  </div>
+
+  <div class="note"><span class="note-icon">ℹ</span>Uses the standard Molodensky-Badekas / 7-parameter Helmert transformation. Input: Timbalai 1948 RSO Borneo (East Malaysia) projected or geographic coordinates. Output: WGS84 lat/lon.</div>
+
+  <div class="card">
+    <div class="card-title">Input — Timbalai RSO Coordinates</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Input Type</label>
+        <select id="tw-type" onchange="updateTimbalaiUI()">
+          <option value="rso">RSO Easting / Northing (m)</option>
+          <option value="geo">Geographic Lat / Lon (DMS)</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:14px" id="tw-rso-fields">
+      <div class="form-grid">
+        <div class="field"><label>RSO Easting (m)</label><input type="number" id="tw-e" placeholder="e.g. 437500.000" step="0.001"></div>
+        <div class="field"><label>RSO Northing (m)</label><input type="number" id="tw-n" placeholder="e.g. 553200.000" step="0.001"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:none" id="tw-geo-fields">
+      <div class="form-grid">
+        <div class="field"><label>Latitude (DD.MMSS or DD.dddddd)</label><input type="number" id="tw-lat" placeholder="e.g. 4.983333" step="0.000001"></div>
+        <div class="field"><label>Longitude (DD.MMSS or DD.dddddd)</label><input type="number" id="tw-lon" placeholder="e.g. 115.233333" step="0.000001"></div>
+        <div class="field"><label>N/S</label><select id="tw-ns"><option>N</option><option>S</option></select></div>
+        <div class="field"><label>E/W</label><select id="tw-ew"><option>E</option><option>W</option></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcTimbalaiToWGS()">⟶ Transform to WGS84</button>
+    <button class="btn btn-secondary" onclick="clearPanel('tw')">Clear</button>
+  </div>
+
+  <div class="result-block" id="tw-result">
+    <div class="card-title">Result — WGS84</div>
+    <div class="result-grid">
+      <div class="result-item"><label>Latitude (DD.dddddd°)</label><div class="val big" id="tw-res-lat">—</div></div>
+      <div class="result-item"><label>Longitude (DD.dddddd°)</label><div class="val big" id="tw-res-lon">—</div></div>
+      <div class="result-item"><label>Latitude (DMS)</label><div class="val" id="tw-res-lat-dms">—</div></div>
+      <div class="result-item"><label>Longitude (DMS)</label><div class="val" id="tw-res-lon-dms">—</div></div>
+      <div class="result-item"><label>Google Maps Link</label><div class="val" id="tw-res-maps">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOOL 4: WGS84 → TIMBALAI
+══════════════════════════════════════════════ -->
+<div class="tool-panel" id="panel-3">
+  <div class="panel-header">
+    <div class="panel-icon">🗺️</div>
+    <div class="panel-title">
+      <h2>WGS84 → Timbalai 1948</h2>
+      <p>Datum transformation: WGS84 to Timbalai RSO Borneo projected coordinates</p>
+    </div>
+  </div>
+
+  <div class="note"><span class="note-icon">ℹ</span>Inverse Helmert transformation from WGS84 to Timbalai 1948. Output is RSO Borneo (East Malaysia) Easting/Northing in metres.</div>
+
+  <div class="card">
+    <div class="card-title">Input — WGS84 Coordinates</div>
+    <div class="form-grid">
+      <div class="field"><label>Latitude (decimal degrees)</label><input type="number" id="wt-lat" placeholder="e.g. 4.983333" step="0.000001"></div>
+      <div class="field"><label>Longitude (decimal degrees)</label><input type="number" id="wt-lon" placeholder="e.g. 115.233333" step="0.000001"></div>
+      <div class="field"><label>N / S</label><select id="wt-ns"><option>N</option><option>S</option></select></div>
+      <div class="field"><label>E / W</label><select id="wt-ew"><option>E</option><option>W</option></select></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcWGSToTimbalai()">⟶ Transform to Timbalai RSO</button>
+    <button class="btn btn-secondary" onclick="clearPanel('wt')">Clear</button>
+  </div>
+
+  <div class="result-block" id="wt-result">
+    <div class="card-title">Result — Timbalai 1948 RSO</div>
+    <div class="result-grid">
+      <div class="result-item"><label>RSO Easting (m)</label><div class="val big" id="wt-res-e">—</div></div>
+      <div class="result-item"><label>RSO Northing (m)</label><div class="val big" id="wt-res-n">—</div></div>
+      <div class="result-item"><label>Timbalai Lat (DMS)</label><div class="val" id="wt-res-lat">—</div></div>
+      <div class="result-item"><label>Timbalai Lon (DMS)</label><div class="val" id="wt-res-lon">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOOL 5: ROAD ALIGNMENT DESIGN
+══════════════════════════════════════════════ -->
+<div class="tool-panel" id="panel-4">
+  <div class="panel-header">
+    <div class="panel-icon">🛣️</div>
+    <div class="panel-title">
+      <h2>Road Alignment Design</h2>
+      <p>Spiral-curve-spiral (SCS) horizontal alignment with chainage, offsets and stakeout coordinates</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Starting Point</div>
+    <div class="form-grid col3">
+      <div class="field"><label>Start Easting (m)</label><input type="number" id="ra-se" placeholder="437500.000" step="0.001"></div>
+      <div class="field"><label>Start Northing (m)</label><input type="number" id="ra-sn" placeholder="553200.000" step="0.001"></div>
+      <div class="field"><label>Start Chainage (m)</label><input type="number" id="ra-sch" placeholder="0.000" step="0.001" value="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Intersection Points (IPs)</div>
+    <div id="ra-ips"></div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-add" onclick="addIP()">+ Add IP</button>
+      <button class="btn btn-danger" onclick="removeIP()">− Remove Last IP</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Curve Parameters (apply to all IPs or set per IP)</div>
+    <div class="note" style="margin-bottom:14px"><span class="note-icon">ℹ</span>Spiral-Curve-Spiral (SCS) design. Ls = spiral length, R = circular curve radius. Leave Ls=0 for simple circular curve.</div>
+    <div class="form-grid col3">
+      <div class="field"><label>Radius R (m)</label><input type="number" id="ra-R" placeholder="e.g. 300" step="0.001"></div>
+      <div class="field"><label>Spiral Length Ls (m)</label><input type="number" id="ra-Ls" placeholder="e.g. 60 (0=simple)" step="0.001" value="0"></div>
+      <div class="field"><label>Chainage Interval (m)</label><input type="number" id="ra-int" placeholder="e.g. 10" step="0.001" value="10"></div>
+    </div>
+    <div style="height:12px"></div>
+    <div class="form-grid col3">
+      <div class="field"><label>Left Offset (m)</label><input type="number" id="ra-ofl" placeholder="e.g. 3.5 (road edge)" step="0.001" value="0"></div>
+      <div class="field"><label>Right Offset (m)</label><input type="number" id="ra-ofr" placeholder="e.g. 3.5 (road edge)" step="0.001" value="0"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcRoad()">⟶ Generate Alignment Table</button>
+    <button class="btn btn-secondary" onclick="clearRoad()">Clear</button>
+  </div>
+
+  <div class="result-block" id="ra-result">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div class="card-title" style="margin:0">Alignment Stakeout Table</div>
+      <button class="copy-btn" onclick="copyTable()">⎘ Copy CSV</button>
+    </div>
+    <div id="ra-summary" style="margin-bottom:14px"></div>
+    <div class="tbl-wrap"><table id="ra-table"><thead></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     TOOL 6: MISSING LINE CALCULATION
+══════════════════════════════════════════════ -->
+<div class="tool-panel" id="panel-5">
+  <div class="panel-header">
+    <div class="panel-icon">📡</div>
+    <div class="panel-title">
+      <h2>Missing Line Calculation</h2>
+      <p>Compute bearing &amp; distance between any two points from a common instrument station, or directly between known coordinates</p>
+    </div>
+  </div>
+
+  <div class="note"><span class="note-icon">ℹ</span>
+    <span><strong>Missing Line</strong> solves the distance and bearing between two remote points (A and B) that were never directly measured. Input either: (a) instrument station + observed bearings &amp; distances to each point, or (b) direct grid coordinates for each point. Supports multi-leg chains and radial observations.</span>
+  </div>
+
+  <!-- Mode selector -->
+  <div class="card">
+    <div class="card-title">Calculation Mode</div>
+    <div class="form-grid col2">
+      <div class="field">
+        <label>Input Method</label>
+        <select id="ml-mode" onchange="mlUpdateMode()">
+          <option value="coords">Known Coordinates (direct E, N input)</option>
+          <option value="radial">Radial Observations from Station</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- COORDS MODE -->
+  <div id="ml-coords-section">
+    <div class="card">
+      <div class="card-title">Observed Points — Enter Coordinates</div>
+      <div id="ml-pt-list"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-add" onclick="mlAddPoint()">+ Add Point</button>
+        <button class="btn btn-danger" onclick="mlRemovePoint()">− Remove Last</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Select Missing Line — From / To</div>
+      <div class="form-grid col2">
+        <div class="field"><label>From Point</label><select id="ml-from"></select></div>
+        <div class="field"><label>To Point</label><select id="ml-to"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RADIAL MODE -->
+  <div id="ml-radial-section" style="display:none">
+    <div class="card">
+      <div class="card-title">Instrument Station</div>
+      <div class="form-grid">
+        <div class="field"><label>Station Easting (m)</label><input type="number" id="ml-st-e" placeholder="437500.000" step="0.001"></div>
+        <div class="field"><label>Station Northing (m)</label><input type="number" id="ml-st-n" placeholder="553200.000" step="0.001"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Radial Observations (Bearing + Distance to each point)</div>
+      <div id="ml-obs-list"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-add" onclick="mlAddObs()">+ Add Observation</button>
+        <button class="btn btn-danger" onclick="mlRemoveObs()">− Remove Last</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Select Missing Line — From / To</div>
+      <div class="form-grid col2">
+        <div class="field"><label>From Observation</label><select id="ml-obs-from"></select></div>
+        <div class="field"><label>To Observation</label><select id="ml-obs-to"></select></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="calcMissingLine()">⟶ Compute Missing Line</button>
+    <button class="btn btn-secondary" onclick="mlClear()">Clear</button>
+  </div>
+
+  <!-- Single result -->
+  <div class="result-block" id="ml-result">
+    <div class="card-title">Missing Line Result</div>
+    <div class="result-grid" id="ml-res-grid"></div>
+  </div>
+
+  <!-- Multi-point table (all combinations) -->
+  <div class="result-block" id="ml-table-result" style="margin-top:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div class="card-title" style="margin:0">All Missing Lines (Every Pair)</div>
+      <button class="copy-btn" onclick="mlCopyCSV()">⎘ Copy CSV</button>
+    </div>
+    <div class="tbl-wrap">
+      <table id="ml-all-table">
+        <thead>
+          <tr>
+            <th>From</th><th>To</th>
+            <th>ΔE (m)</th><th>ΔN (m)</th>
+            <th>Distance (m)</th>
+            <th>Bearing (WCB)</th><th>Bearing (DMS)</th>
+            <th>Quadrant</th>
+            <th>Back Bearing</th>
+          </tr>
+        </thead>
+        <tbody id="ml-all-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer style="
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);
+  background:rgba(13,17,23,0.97);
+  padding:18px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="
+      width:28px;height:28px;
+      background:var(--accent);
+      clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;color:#000;font-weight:700;font-family:var(--mono);
+    ">S</div>
+    <span style="font-family:var(--head);font-size:0.95rem;font-weight:700;color:#fff;letter-spacing:0.05em;">
+      <span style="color:var(--accent)">Survey</span>Pro
+    </span>
+    <span style="color:var(--border2);font-size:0.8rem;">|</span>
+    <span style="font-family:var(--mono);font-size:0.68rem;color:var(--muted);">Field Engineering Suite v2.0</span>
+  </div>
+  <div style="font-family:var(--mono);font-size:0.7rem;color:var(--muted);text-align:right;line-height:1.7;">
+    Created by &nbsp;<span style="color:var(--accent);font-weight:700;letter-spacing:0.05em;">Desmond Watson</span>
+    &nbsp;·&nbsp;
+    <span style="color:var(--text);">Kota Kinabalu, Sabah</span>
+    &nbsp;·&nbsp;
+    <span style="color:var(--dim);">Borneo, Malaysia</span>
+  </div>
+</footer>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function switchTab(i){
+  document.querySelectorAll('.nav-tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.tool-panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+
+/* ═══════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════ */
+const DEG=Math.PI/180;
+const RAD=180/Math.PI;
+
+function fmt(v,d=3){return isNaN(v)?'—':v.toFixed(d);}
+function fmtE(v){return isNaN(v)?'—':v.toFixed(3)+' m';}
+
+function ddToDMS(dd){
+  const d=Math.floor(Math.abs(dd));
+  const m=Math.floor((Math.abs(dd)-d)*60);
+  const s=((Math.abs(dd)-d)*60-m)*60;
+  return {d,m,s,str:`${d}° ${m}' ${s.toFixed(3)}"`};
+}
+function dmsToDeg(d,m,s){return +d + +m/60 + +s/3600;}
+
+function bearingToDeg(fmt,d,m,s,dd,grad,radv,quad){
+  let brg;
+  if(fmt==='dms') brg=dmsToDeg(d,m,s);
+  else if(fmt==='dd') brg=+dd;
+  else if(fmt==='grad') brg=+grad*0.9;
+  else brg=+radv*RAD;
+
+  if(quad==='NE') brg=brg;
+  else if(quad==='SE') brg=180-brg;
+  else if(fmt==='SW') brg=180+brg;
+  else if(quad==='NW') brg=360-brg;
+  return ((brg%360)+360)%360;
+}
+
+function wcbToDMS(wcb){
+  wcb=((wcb%360)+360)%360;
+  const{d,m,s}=ddToDMS(wcb);
+  return `${String(d).padStart(3,'0')}° ${String(m).padStart(2,'0')}' ${s.toFixed(3)}"`;
+}
+
+function wcbToQuadrant(wcb){
+  wcb=((wcb%360)+360)%360;
+  const v=ddToDMS(wcb);
+  if(wcb>=0&&wcb<90) return `N ${v.d}°${v.m}'${v.s.toFixed(1)}" E`;
+  if(wcb>=90&&wcb<180) return `S ${180-wcb<0.001?'0':ddToDMS(180-wcb).d}°... E → see DMS`;
+  if(wcb>=90&&wcb<180){const a=180-wcb;const t=ddToDMS(a);return `S ${t.d}°${t.m}'${t.s.toFixed(1)}" E`;}
+  if(wcb>=180&&wcb<270){const a=wcb-180;const t=ddToDMS(a);return `S ${t.d}°${t.m}'${t.s.toFixed(1)}" W`;}
+  const a=360-wcb;const t=ddToDMS(a);return `N ${t.d}°${t.m}'${t.s.toFixed(1)}" W`;
+}
+
+function showResult(id){document.getElementById(id).classList.add('show');}
+function hideResult(id){document.getElementById(id).classList.remove('show');}
+function setVal(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+
+function clearPanel(p){
+  document.querySelectorAll(`[id^="${p}-"]`).forEach(el=>{
+    if(el.tagName==='INPUT') el.value='';
+    if(el.classList.contains('result-block')) el.classList.remove('show');
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   TOOL 1: BEARING + DISTANCE → COORDINATE
+═══════════════════════════════════════════════════ */
+function updateBrgUI(pfx){
+  const fmt=document.getElementById(pfx+'-brg-fmt').value;
+  ['dms','dd','grad','rad'].forEach(f=>{
+    document.getElementById(`${pfx}-${f}-field`).style.display=fmt===f||f==='dms'&&fmt==='dms'?'block':'none';
+  });
+}
+
+function calcBD(){
+  const E=parseFloat(document.getElementById('bd-e').value);
+  const N=parseFloat(document.getElementById('bd-n').value);
+  const dist=parseFloat(document.getElementById('bd-dist').value);
+  const fmt=document.getElementById('bd-brg-fmt').value;
+  const quad=document.getElementById('bd-quad').value;
+
+  if([E,N,dist].some(isNaN)){alert('Please fill in all fields.');return;}
+
+  let brg;
+  if(fmt==='dms'){
+    const d=parseFloat(document.getElementById('bd-deg').value)||0;
+    const m=parseFloat(document.getElementById('bd-min').value)||0;
+    const s=parseFloat(document.getElementById('bd-sec').value)||0;
+    brg=dmsToDeg(d,m,s);
+  } else if(fmt==='dd'){brg=parseFloat(document.getElementById('bd-dd').value);}
+  else if(fmt==='grad'){brg=parseFloat(document.getElementById('bd-grad').value)*0.9;}
+  else {brg=parseFloat(document.getElementById('bd-rad-val').value)*RAD;}
+
+  if(isNaN(brg)){alert('Please enter bearing value.');return;}
+
+  // Apply quadrant
+  if(quad==='SE') brg=180-brg;
+  else if(quad==='SW') brg=180+brg;
+  else if(quad==='NW') brg=360-brg;
+  brg=((brg%360)+360)%360;
+
+  const brgRad=brg*DEG;
+  const toE=E+dist*Math.sin(brgRad);
+  const toN=N+dist*Math.cos(brgRad);
+
+  setVal('bd-res-e',fmt3(toE)+' m');
+  setVal('bd-res-n',fmt3(toN)+' m');
+  setVal('bd-res-brg',fmt3(brg)+'°');
+  setVal('bd-res-dms',wcbToDMS(brg));
+  showResult('bd-result');
+}
+
+function fmt3(v){return v.toFixed(3);}
+
+/* ═══════════════════════════════════════════════════
+   TOOL 2: COORDINATES → BEARING + DISTANCE
+═══════════════════════════════════════════════════ */
+function calcCB(){
+  const e1=parseFloat(document.getElementById('cb-e1').value);
+  const n1=parseFloat(document.getElementById('cb-n1').value);
+  const e2=parseFloat(document.getElementById('cb-e2').value);
+  const n2=parseFloat(document.getElementById('cb-n2').value);
+  if([e1,n1,e2,n2].some(isNaN)){alert('Please fill in all four coordinates.');return;}
+
+  const dE=e2-e1, dN=n2-n1;
+  const dist=Math.sqrt(dE*dE+dN*dN);
+  let wcb=Math.atan2(dE,dN)*RAD;
+  wcb=((wcb%360)+360)%360;
+  const back=((wcb+180)%360);
+
+  setVal('cb-dist',fmt3(dist)+' m');
+  setVal('cb-wcb',fmt3(wcb)+'°');
+  setVal('cb-dms',wcbToDMS(wcb));
+  setVal('cb-quad',wcbToQuadrant(wcb));
+  setVal('cb-de',(dE>=0?'+':'')+fmt3(dE)+' m');
+  setVal('cb-dn',(dN>=0?'+':'')+fmt3(dN)+' m');
+  setVal('cb-back',fmt3(back)+'°');
+  setVal('cb-back-dms',wcbToDMS(back));
+  showResult('cb-result');
+}
+
+/* ═══════════════════════════════════════════════════
+   DATUM TRANSFORMATION — Timbalai ↔ WGS84
+   Parameters: Timbalai 1948 / RSO Borneo East Malaysia
+   7-parameter Helmert (simplified Molodensky 3-param)
+   EPSG standard: dx=-679.592, dy=-48.052, dz=48.198
+   (These are approximate; for cadastral work use JUPEM parameters)
+═══════════════════════════════════════════════════ */
+
+// Everest 1830 (Modified) ellipsoid — Timbalai
+const TE={a:6377298.556, f:1/300.8017};
+TE.b=TE.a*(1-1/TE.f);
+TE.e2=1-(TE.b*TE.b)/(TE.a*TE.a);
+
+// WGS84 ellipsoid
+const WE={a:6378137.0, f:1/298.257223563};
+WE.b=WE.a*(1-1/WE.f);
+WE.e2=1-(WE.b*WE.b)/(WE.a*WE.a);
+
+// Timbalai->WGS84 Helmert 3-param (EPSG:1476 approximate)
+const DX=-679.592, DY=-48.052, DZ=48.198;
+
+// RSO Borneo parameters (EPSG:29873 / Timbalai 1948)
+// Oblique Mercator / RSO
+const RSO={
+  lat0:4*DEG,               // false origin latitude
+  lon0:115*DEG,             // central meridian approx
+  k0:0.99984,
+  FE:590476.87, FN:442857.65,
+  // azimuth of central line
+  azc:53.31580995*DEG
+};
+
+function latLonToXYZ(lat,lon,ell){
+  const sinLat=Math.sin(lat), cosLat=Math.cos(lat);
+  const N_=ell.a/Math.sqrt(1-ell.e2*sinLat*sinLat);
+  return{
+    x:N_*cosLat*Math.cos(lon),
+    y:N_*cosLat*Math.sin(lon),
+    z:N_*(1-ell.e2)*sinLat
+  };
+}
+
+function xyzToLatLon(X,Y,Z,ell){
+  const p=Math.sqrt(X*X+Y*Y);
+  let lat=Math.atan2(Z,p*(1-ell.e2));
+  for(let i=0;i<15;i++){
+    const sinL=Math.sin(lat);
+    const N_=ell.a/Math.sqrt(1-ell.e2*sinL*sinL);
+    lat=Math.atan2(Z+ell.e2*N_*sinL,p);
+  }
+  const lon=Math.atan2(Y,X);
+  return{lat,lon};
+}
+
+function timbalaiToWGS84(lat,lon){
+  const{x,y,z}=latLonToXYZ(lat,lon,TE);
+  const{lat:latW,lon:lonW}=xyzToLatLon(x+DX,y+DY,z+DZ,WE);
+  return{lat:latW,lon:lonW};
+}
+
+function wgs84ToTimbalai(lat,lon){
+  const{x,y,z}=latLonToXYZ(lat,lon,WE);
+  const{lat:latT,lon:lonT}=xyzToLatLon(x-DX,y-DY,z-DZ,TE);
+  return{lat:latT,lon:lonT};
+}
+
+// Simple RSO projection (approximate — Rectified Skew Orthomorphic Borneo)
+function timbalaiGeoToRSO(latRad,lonRad){
+  // Simplified: project using oblique mercator approximation
+  // For field use; for cadastral precision use full RSO formula or JUPEM software
+  const a=TE.a, e2=TE.e2;
+  const k=RSO.k0;
+  const lat0=RSO.lat0, lon0=RSO.lon0;
+  const FE=RSO.FE, FN=RSO.FN;
+
+  // Use Transverse Mercator as first approximation centered on Borneo
+  const dlat=latRad-lat0;
+  const dlon=lonRad-lon0;
+  const sinL=Math.sin(lat0),cosL=Math.cos(lat0);
+  const tanL=Math.tan(latRad);
+  const N_=a/Math.sqrt(1-e2*Math.sin(latRad)*Math.sin(latRad));
+  const T=tanL*tanL;
+  const C=(e2/(1-e2))*cosL*cosL;
+  const A_=Math.cos(latRad)*dlon;
+
+  // M (meridional arc) — simplified
+  const e=Math.sqrt(e2);
+  const M_=(a*((1-e2/4-3*e2*e2/64)*latRad-(3*e2/8+3*e2*e2/32)*Math.sin(2*latRad)+(15*e2*e2/256)*Math.sin(4*latRad)));
+  const M0=(a*((1-e2/4-3*e2*e2/64)*lat0-(3*e2/8+3*e2*e2/32)*Math.sin(2*lat0)+(15*e2*e2/256)*Math.sin(4*lat0)));
+
+  const E_out=k*(N_*(A_+(1-T+C)*A_*A_*A_/6))+FE;
+  const N_out=k*(M_-M0+N_*tanL*(A_*A_/2+(5-T+9*C)*A_*A_*A_*A_/24))+FN;
+  return{E:E_out,N:N_out};
+}
+
+function rsoToTimbalaiGeo(E_in,N_in){
+  const a=TE.a, e2=TE.e2;
+  const k=RSO.k0;
+  const lat0=RSO.lat0, lon0=RSO.lon0;
+  const FE=RSO.FE, FN=RSO.FN;
+  const e=Math.sqrt(e2);
+
+  const M0=(a*((1-e2/4-3*e2*e2/64)*lat0-(3*e2/8+3*e2*e2/32)*Math.sin(2*lat0)+(15*e2*e2/256)*Math.sin(4*lat0)));
+  const M_=M0+(N_in-FN)/k;
+  const mu=M_/(a*(1-e2/4-3*e2*e2/64));
+
+  const e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  const lat1=mu+(3*e1/2-27*e1*e1*e1/32)*Math.sin(2*mu)+(21*e1*e1/16)*Math.sin(4*mu);
+
+  const sinL1=Math.sin(lat1),cosL1=Math.cos(lat1);
+  const tanL1=Math.tan(lat1);
+  const N1=a/Math.sqrt(1-e2*sinL1*sinL1);
+  const T1=tanL1*tanL1;
+  const C1=(e2/(1-e2))*cosL1*cosL1;
+  const R1=a*(1-e2)/Math.pow(1-e2*sinL1*sinL1,1.5);
+  const D=(E_in-FE)/(N1*k);
+
+  const latRad=lat1-(N1*tanL1/R1)*(D*D/2-(5+3*T1+10*C1)*D*D*D*D/24);
+  const lonRad=lon0+(D-(1+2*T1+C1)*D*D*D/6)/cosL1;
+  return{lat:latRad,lon:lonRad};
+}
+
+function updateTimbalaiUI(){
+  const t=document.getElementById('tw-type').value;
+  document.getElementById('tw-rso-fields').style.display=t==='rso'?'block':'none';
+  document.getElementById('tw-geo-fields').style.display=t==='geo'?'block':'none';
+}
+
+function calcTimbalaiToWGS(){
+  const type=document.getElementById('tw-type').value;
+  let latRad,lonRad;
+
+  if(type==='rso'){
+    const E=parseFloat(document.getElementById('tw-e').value);
+    const N=parseFloat(document.getElementById('tw-n').value);
+    if(isNaN(E)||isNaN(N)){alert('Enter RSO coordinates.');return;}
+    const g=rsoToTimbalaiGeo(E,N);
+    latRad=g.lat; lonRad=g.lon;
+  } else {
+    let lat=parseFloat(document.getElementById('tw-lat').value);
+    let lon=parseFloat(document.getElementById('tw-lon').value);
+    if(isNaN(lat)||isNaN(lon)){alert('Enter geographic coordinates.');return;}
+    if(document.getElementById('tw-ns').value==='S') lat=-lat;
+    if(document.getElementById('tw-ew').value==='W') lon=-lon;
+    latRad=lat*DEG; lonRad=lon*DEG;
+  }
+
+  const{lat:latW,lon:lonW}=timbalaiToWGS84(latRad,lonRad);
+  const latDD=latW*RAD, lonDD=lonW*RAD;
+  const latSign=latDD>=0?'N':'S', lonSign=lonDD>=0?'E':'W';
+  const latDMS=ddToDMS(Math.abs(latDD)), lonDMS=ddToDMS(Math.abs(lonDD));
+
+  setVal('tw-res-lat',fmt(latDD,7)+'°  '+latSign);
+  setVal('tw-res-lon',fmt(lonDD,7)+'°  '+lonSign);
+  setVal('tw-res-lat-dms',`${latSign} ${latDMS.d}° ${latDMS.m}' ${latDMS.s.toFixed(3)}"`);
+  setVal('tw-res-lon-dms',`${lonSign} ${lonDMS.d}° ${lonDMS.m}' ${lonDMS.s.toFixed(3)}"`);
+  const mapsUrl=`https://maps.google.com/?q=${latDD.toFixed(7)},${lonDD.toFixed(7)}`;
+  document.getElementById('tw-res-maps').innerHTML=`<a href="${mapsUrl}" target="_blank" style="color:var(--blue)">Open in Google Maps ↗</a>`;
+  showResult('tw-result');
+}
+
+function calcWGSToTimbalai(){
+  let lat=parseFloat(document.getElementById('wt-lat').value);
+  let lon=parseFloat(document.getElementById('wt-lon').value);
+  if(isNaN(lat)||isNaN(lon)){alert('Enter WGS84 coordinates.');return;}
+  if(document.getElementById('wt-ns').value==='S') lat=-lat;
+  if(document.getElementById('wt-ew').value==='W') lon=-lon;
+
+  const{lat:latT,lon:lonT}=wgs84ToTimbalai(lat*DEG,lon*DEG);
+  const rso=timbalaiGeoToRSO(latT,lonT);
+
+  const latSign=latT*RAD>=0?'N':'S', lonSign=lonT*RAD>=0?'E':'W';
+  const latDMS=ddToDMS(Math.abs(latT*RAD)), lonDMS=ddToDMS(Math.abs(lonT*RAD));
+
+  setVal('wt-res-e',fmt3(rso.E)+' m');
+  setVal('wt-res-n',fmt3(rso.N)+' m');
+  setVal('wt-res-lat',`${latSign} ${latDMS.d}° ${latDMS.m}' ${latDMS.s.toFixed(3)}"`);
+  setVal('wt-res-lon',`${lonSign} ${lonDMS.d}° ${lonDMS.m}' ${lonDMS.s.toFixed(3)}"`);
+  showResult('wt-result');
+}
+
+/* ═══════════════════════════════════════════════════
+   TOOL 5: ROAD ALIGNMENT — SCS Spiral-Curve-Spiral
+═══════════════════════════════════════════════════ */
+let ipCount=0;
+
+function addIP(){
+  const i=++ipCount;
+  const div=document.createElement('div');
+  div.className='ip-row'; div.id='ip-row-'+i;
+  div.innerHTML=`
+    <div class="ip-index">IP${i}</div>
+    <div class="field"><label>Easting (m)</label><input type="number" class="ip-e" placeholder="438000.000" step="0.001"></div>
+    <div class="field"><label>Northing (m)</label><input type="number" class="ip-n" placeholder="553500.000" step="0.001"></div>
+    <div class="field"><label>Radius R (m) <span style="color:var(--muted);font-size:0.6rem">(override)</span></label><input type="number" class="ip-R" placeholder="default" step="0.001"></div>
+    <div class="field"><label>Spiral Ls (m) <span style="color:var(--muted);font-size:0.6rem">(override)</span></label><input type="number" class="ip-Ls" placeholder="default" step="0.001"></div>
+  `;
+  document.getElementById('ra-ips').appendChild(div);
+}
+function removeIP(){
+  if(ipCount===0) return;
+  const el=document.getElementById('ip-row-'+ipCount);
+  if(el) el.remove();
+  ipCount--;
+}
+
+// Init with 1 IP
+addIP();
+
+function calcRoad(){
+  const SE=parseFloat(document.getElementById('ra-se').value);
+  const SN=parseFloat(document.getElementById('ra-sn').value);
+  const SCH=parseFloat(document.getElementById('ra-sch').value)||0;
+  const defR=parseFloat(document.getElementById('ra-R').value);
+  const defLs=parseFloat(document.getElementById('ra-Ls').value)||0;
+  const interval=parseFloat(document.getElementById('ra-int').value)||10;
+  const offL=parseFloat(document.getElementById('ra-ofl').value)||0;
+  const offR=parseFloat(document.getElementById('ra-ofr').value)||0;
+
+  if(isNaN(SE)||isNaN(SN)){alert('Enter start coordinates.');return;}
+  if(isNaN(defR)){alert('Enter default radius R.');return;}
+
+  // Collect IPs
+  const ips=[];
+  for(let i=1;i<=ipCount;i++){
+    const row=document.getElementById('ip-row-'+i);
+    if(!row) continue;
+    const e=parseFloat(row.querySelector('.ip-e').value);
+    const n=parseFloat(row.querySelector('.ip-n').value);
+    if(isNaN(e)||isNaN(n)){alert(`IP${i}: enter coordinates.`);return;}
+    const R=parseFloat(row.querySelector('.ip-R').value)||defR;
+    const Ls=parseFloat(row.querySelector('.ip-Ls').value)||defLs;
+    ips.push({e,n,R,Ls,label:'IP'+i});
+  }
+
+  // Build point list: Start, IP1...IPn
+  // Compute full alignment
+  const rows=[];
+  const summary=[];
+
+  // Helper: compute Fresnel-based spiral coordinates
+  function spiralXY(s,Ls,R){
+    // Euler spiral (clothoid): x = s - s^5/(40*R^2*Ls^2) + ...
+    // y = s^3/(6*R*Ls) - s^7/(336*R^3*Ls^3) + ...
+    const RL=R*Ls;
+    const x=s - s*s*s*s*s/(40*RL*RL) + s*s*s*s*s*s*s*s*s/(3456*RL*RL*RL*RL);
+    const y=s*s*s/(6*RL) - s*s*s*s*s*s*s/(336*RL*RL*RL);
+    return{x,y};
+  }
+
+  let curE=SE, curN=SN, curCH=SCH;
+  let curBrg=null; // will be set from first segment
+
+  // If no IPs, just generate straight line
+  if(ips.length===0){
+    alert('Add at least one IP.');return;
+  }
+
+  // Build all alignment elements
+  // Tangent from start → IP1, then IP(i) → IP(i+1), ..., last IP → (assumed same direction)
+  const points=[{e:SE,n:SN},...ips.map(ip=>({e:ip.e,n:ip.n}))];
+
+  let stakeoutRows=[];
+  let cumulCH=SCH;
+  let elemSummary=[];
+
+  for(let seg=0;seg<ips.length;seg++){
+    const from=points[seg];
+    const ip=ips[seg];
+    const to=points[seg+1];
+
+    // Incoming bearing (from→IP)
+    const dEin=ip.e-from.e, dNin=ip.n-from.n;
+    const brgIn=Math.atan2(dEin,dNin);
+
+    // Outgoing bearing (IP→next) - if last IP, continue same direction
+    let brgOut;
+    if(seg+1<ips.length){
+      const next=ips[seg+1];
+      brgOut=Math.atan2(next.e-ip.e,next.n-ip.n);
+    } else {
+      brgOut=brgIn; // last segment - straight
+    }
+
+    const Ls=ip.Ls, R=ip.R;
+    const theta=Ls>0?Ls/(2*R):0; // spiral angle rad
+    const delta=((brgOut-brgIn)*RAD+360)%360; // deflection
+    let deltaRad=brgOut-brgIn;
+    // Normalize deflection to [-π, π]
+    while(deltaRad>Math.PI) deltaRad-=2*Math.PI;
+    while(deltaRad<-Math.PI) deltaRad+=2*Math.PI;
+
+    const dir=deltaRad>=0?1:-1; // 1=right, -1=left
+    const Ic=Math.abs(deltaRad)-2*theta; // central angle of circular portion
+    const Lc=Ic*R; // arc length of circular portion
+
+    // Tangent length
+    // Shift (p) and tangent length components
+    const{x:Xs,y:Ys}=spiralXY(Ls,Ls,R);
+    const p=Ys-R*(1-Math.cos(theta));
+    const k=Xs-R*Math.sin(theta);
+    const T=(R+p)*Math.tan(Math.abs(deltaRad)/2)+k;
+
+    // Chainages of key elements
+    const TS=cumulCH+(Math.sqrt((ip.e-from.e)**2+(ip.n-from.n)**2)-T);
+    const SC=TS+Ls;
+    const CS=SC+Math.max(0,Lc);
+    const ST=CS+Ls;
+
+    elemSummary.push({
+      label:ip.label,
+      R:R.toFixed(3),
+      Ls:Ls.toFixed(3),
+      delta:(Math.abs(deltaRad)*RAD).toFixed(4)+'°',
+      Lc:Math.max(0,Lc).toFixed(3),
+      T:T.toFixed(3),
+      TS:TS.toFixed(3),
+      SC:SC.toFixed(3),
+      CS:CS.toFixed(3),
+      ST:ST.toFixed(3),
+      dir:dir>0?'Right':'Left'
+    });
+
+    // Generate stakeout points from current chainage to ST
+    // Tangent section before TS
+    const startCH=Math.ceil(cumulCH/interval)*interval;
+    const incomingLen=Math.sqrt(dEin*dEin+dNin*dNin);
+
+    // Helper: get coordinate at chainage along this curve element
+    function coordAtCH(ch){
+      // s = ch - TS
+      const s=ch-TS;
+      let E_pt,N_pt,brg_pt;
+
+      if(ch<=TS){
+        // Straight incoming tangent
+        const t=ch-cumulCH;
+        const frac=t/Math.max(incomingLen,0.001);
+        E_pt=from.e+dEin*Math.min(frac,1);
+        N_pt=from.n+dNin*Math.min(frac,1);
+        brg_pt=brgIn*RAD;
+      } else if(ch<=SC){
+        // Entry spiral
+        const ss=ch-TS;
+        const{x:sx,y:sy}=spiralXY(ss,Ls,R);
+        const rot=brgIn+dir*sy/Math.max(sx,0.001)*0; // simplified
+        // Rotate to alignment
+        E_pt=from.e+dEin/incomingLen*(T-Ls/2) + sx*Math.sin(brgIn)+dir*sy*Math.cos(brgIn);
+        N_pt=from.n+dNin/incomingLen*(T-Ls/2) + sx*Math.cos(brgIn)-dir*sy*Math.sin(brgIn);
+        brg_pt=(brgIn+dir*ss*ss/(2*R*Ls))*RAD;
+      } else if(ch<=CS){
+        // Circular arc
+        const arc=ch-SC;
+        const angSC=brgIn+dir*theta;
+        const arcAng=arc/R;
+        // Centre of circle
+        const Cx=from.e+dEin/incomingLen*(T-Ls/2)+Xs*Math.sin(brgIn)+dir*R*Math.cos(brgIn)-(Ls>0?0:0);
+        // Simplified: use angle from SC
+        const angStart=angSC-dir*Math.PI/2;
+        E_pt=Cx+R*Math.sin(angSC+dir*arcAng);
+        N_pt=from.n+dNin/incomingLen*(T-Ls/2)+Xs*Math.cos(brgIn)-dir*R*Math.sin(brgIn)+R*(1-Math.cos(dir*arcAng));
+        brg_pt=((angSC+dir*arcAng)*RAD+360)%360;
+      } else if(ch<=ST){
+        // Exit spiral
+        const ss=ST-ch;
+        const{x:sx,y:sy}=spiralXY(ss,Ls,R);
+        E_pt=ip.e+(to.e-ip.e)/Math.max(Math.sqrt((to.e-ip.e)**2+(to.n-ip.n)**2),1)*(T-sx)+(dir*sy)*Math.cos(brgOut);
+        N_pt=ip.n+(to.n-ip.n)/Math.max(Math.sqrt((to.e-ip.e)**2+(to.n-ip.n)**2),1)*(T-sx)-(dir*sy)*Math.sin(brgOut);
+        brg_pt=(brgOut-dir*ss*ss/(2*R*Ls))*RAD;
+      } else {
+        return null;
+      }
+      return{E:E_pt,N:N_pt,brg:brg_pt};
+    }
+
+    // Generate at interval from startCH to ST
+    const firstCH=Math.max(cumulCH,Math.ceil(cumulCH/interval)*interval);
+    for(let ch=firstCH;ch<=ST+0.001;ch+=interval){
+      const c=Math.min(ch,ST);
+      const pt=coordAtCH(c);
+      if(!pt) continue;
+
+      // Classify
+      let type='Tangent';
+      if(c>TS&&c<=SC) type='Entry Spiral';
+      else if(c>SC&&c<=CS) type='Circular Arc';
+      else if(c>CS&&c<=ST) type='Exit Spiral';
+
+      // Left/Right offsets — perpendicular to alignment
+      const brgRad=pt.brg*DEG;
+      const perpBrg=brgRad+Math.PI/2;
+      const EL=offL>0?pt.E-offL*Math.sin(brgRad):null;
+      const NL=offL>0?pt.N-offL*Math.cos(brgRad):null;
+      const ER=offR>0?pt.E+offR*Math.sin(brgRad):null;
+      const NR=offR>0?pt.N+offR*Math.cos(brgRad):null;
+
+      stakeoutRows.push({
+        ch:c, type, ip:ip.label,
+        E:pt.E, N:pt.N, brg:pt.brg,
+        EL, NL, ER, NR
+      });
+    }
+
+    cumulCH=ST;
+    from.e=ip.e; from.n=ip.n;
+  }
+
+  // Render summary
+  let sumHtml='<div style="display:flex;flex-wrap:wrap;gap:10px;">';
+  for(const el of elemSummary){
+    sumHtml+=`
+    <div class="card" style="flex:1;min-width:260px;margin:0">
+      <div class="card-title">${el.label} Curve Data</div>
+      <div class="result-grid" style="grid-template-columns:repeat(2,1fr);gap:6px 14px">
+        <div class="result-item"><label>Radius R</label><div class="val">${el.R} m</div></div>
+        <div class="result-item"><label>Spiral Ls</label><div class="val">${el.Ls} m</div></div>
+        <div class="result-item"><label>Deflection Δ</label><div class="val">${el.delta}</div></div>
+        <div class="result-item"><label>Direction</label><div class="val">${el.dir}</div></div>
+        <div class="result-item"><label>Arc Length Lc</label><div class="val">${el.Lc} m</div></div>
+        <div class="result-item"><label>Tangent T</label><div class="val">${el.T} m</div></div>
+        <div class="result-item"><label>Tangent Start (TS)</label><div class="val">${el.TS}</div></div>
+        <div class="result-item"><label>Spiral→Circle (SC)</label><div class="val">${el.SC}</div></div>
+        <div class="result-item"><label>Circle→Spiral (CS)</label><div class="val">${el.CS}</div></div>
+        <div class="result-item"><label>Spiral End (ST)</label><div class="val">${el.ST}</div></div>
+      </div>
+    </div>`;
+  }
+  sumHtml+='</div>';
+  document.getElementById('ra-summary').innerHTML=sumHtml;
+
+  // Render table
+  const hasOff=offL>0||offR>0;
+  const thead=document.querySelector('#ra-table thead');
+  const tbody=document.querySelector('#ra-table tbody');
+
+  let headHtml='<tr><th>Chainage</th><th>Type</th><th>IP</th><th>E Centreline</th><th>N Centreline</th><th>Bearing</th>';
+  if(offL>0) headHtml+=`<th>E Left (${offL}m)</th><th>N Left (${offL}m)</th>`;
+  if(offR>0) headHtml+=`<th>E Right (${offR}m)</th><th>N Right (${offR}m)</th>`;
+  headHtml+='</tr>';
+  thead.innerHTML=headHtml;
+
+  let bodyHtml='';
+  const colorMap={'Tangent':'','Entry Spiral':'blue','Circular Arc':'green','Exit Spiral':'orange'};
+  for(const r of stakeoutRows){
+    const badge=r.type==='Tangent'?r.type:`<span class="td-badge ${colorMap[r.type]}">${r.type}</span>`;
+    bodyHtml+=`<tr>
+      <td class="td-num">${r.ch.toFixed(3)}</td>
+      <td>${badge}</td>
+      <td style="color:var(--muted)">${r.ip}</td>
+      <td class="td-num">${r.E.toFixed(3)}</td>
+      <td class="td-num">${r.N.toFixed(3)}</td>
+      <td class="td-num">${wcbToDMS(((r.brg%360)+360)%360)}</td>`;
+    if(offL>0) bodyHtml+=`<td class="td-num">${r.EL!=null?r.EL.toFixed(3):'—'}</td><td class="td-num">${r.NL!=null?r.NL.toFixed(3):'—'}</td>`;
+    if(offR>0) bodyHtml+=`<td class="td-num">${r.ER!=null?r.ER.toFixed(3):'—'}</td><td class="td-num">${r.NR!=null?r.NR.toFixed(3):'—'}</td>`;
+    bodyHtml+='</tr>';
+  }
+  tbody.innerHTML=bodyHtml;
+
+  // Store for CSV
+  window._roadRows=stakeoutRows;
+  window._roadOffL=offL;
+  window._roadOffR=offR;
+
+  showResult('ra-result');
+}
+
+function clearRoad(){
+  ['ra-se','ra-sn','ra-sch','ra-R','ra-Ls','ra-int','ra-ofl','ra-ofr'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value=id==='ra-sch'?'0':id==='ra-int'?'10':id==='ra-ofl'||id==='ra-ofr'?'0':'';
+  });
+  document.getElementById('ra-ips').innerHTML='';
+  ipCount=0; addIP();
+  hideResult('ra-result');
+}
+
+/* ═══════════════════════════════════════════════════
+   TOOL 6: MISSING LINE CALCULATION
+═══════════════════════════════════════════════════ */
+let mlPtCount = 0;
+let mlObsCount = 0;
+let _mlAllRows = [];
+
+function mlUpdateMode(){
+  const m = document.getElementById('ml-mode').value;
+  document.getElementById('ml-coords-section').style.display  = m==='coords'  ? 'block' : 'none';
+  document.getElementById('ml-radial-section').style.display  = m==='radial' ? 'block' : 'none';
+}
+
+/* ── Coord-mode: points ── */
+function mlAddPoint(){
+  mlPtCount++;
+  const i = mlPtCount;
+  const div = document.createElement('div');
+  div.id = 'ml-pt-'+i;
+  div.style.cssText = 'display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:flex-end;margin-bottom:10px;padding:12px;background:rgba(255,255,255,0.02);border:1px solid var(--border)';
+  div.innerHTML = `
+    <div style="font-family:var(--mono);font-size:0.72rem;color:var(--accent);padding-bottom:10px;min-width:36px">PT${i}</div>
+    <div class="field"><label>Point Name / ID</label><input type="text" id="ml-pt-name-${i}" placeholder="e.g. A or BM1" value="PT${i}"></div>
+    <div class="field"><label>Easting (m)</label><input type="number" id="ml-pt-e-${i}" placeholder="437500.000" step="0.001"></div>
+    <div class="field"><label>Northing (m)</label><input type="number" id="ml-pt-n-${i}" placeholder="553200.000" step="0.001"></div>
+  `;
+  document.getElementById('ml-pt-list').appendChild(div);
+  mlRefreshSelects();
+}
+
+function mlRemovePoint(){
+  if(mlPtCount===0) return;
+  const el = document.getElementById('ml-pt-'+mlPtCount);
+  if(el) el.remove();
+  mlPtCount--;
+  mlRefreshSelects();
+}
+
+function mlRefreshSelects(){
+  const fromSel = document.getElementById('ml-from');
+  const toSel   = document.getElementById('ml-to');
+  if(!fromSel||!toSel) return;
+  const prev1 = fromSel.value, prev2 = toSel.value;
+  fromSel.innerHTML = ''; toSel.innerHTML = '';
+  for(let i=1;i<=mlPtCount;i++){
+    const name = (document.getElementById('ml-pt-name-'+i)||{}).value || 'PT'+i;
+    fromSel.innerHTML += `<option value="${i}">${name}</option>`;
+    toSel.innerHTML   += `<option value="${i}">${name}</option>`;
+  }
+  fromSel.value = prev1; toSel.value = prev2;
+  // default to from=1, to=2
+  if(mlPtCount>=2 && !prev1){ fromSel.value='1'; toSel.value='2'; }
+}
+
+/* ── Radial-mode: observations ── */
+function mlAddObs(){
+  mlObsCount++;
+  const i = mlObsCount;
+  const div = document.createElement('div');
+  div.id = 'ml-obs-'+i;
+  div.style.cssText = 'padding:12px;background:rgba(255,255,255,0.02);border:1px solid var(--border);margin-bottom:8px';
+  div.innerHTML = `
+    <div style="font-family:var(--mono);font-size:0.7rem;color:var(--accent);margin-bottom:10px">OBS ${i}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 80px 80px 100px;gap:10px;align-items:flex-end">
+      <div class="field"><label>Point Name</label><input type="text" id="ml-obs-name-${i}" placeholder="e.g. A" value="OBS${i}"></div>
+      <div class="field" style="grid-column:span 2">
+        <label>Bearing (DDD° MM' SS.ss")</label>
+        <div class="dms-row">
+          <input type="number" id="ml-obs-d-${i}" placeholder="000" min="0" max="359" step="1" style="max-width:68px">
+          <span class="dms-sep">°</span>
+          <input type="number" id="ml-obs-m-${i}" placeholder="00" min="0" max="59" step="1" style="max-width:58px">
+          <span class="dms-sep">'</span>
+          <input type="number" id="ml-obs-s-${i}" placeholder="00.000" min="0" max="59.999" step="0.001" style="max-width:88px">
+          <span class="dms-sep">"</span>
+        </div>
+      </div>
+      <div class="field"><label>Distance (m)</label><input type="number" id="ml-obs-dist-${i}" placeholder="125.450" step="0.001"></div>
+    </div>
+  `;
+  document.getElementById('ml-obs-list').appendChild(div);
+  mlRefreshObsSelects();
+}
+
+function mlRemoveObs(){
+  if(mlObsCount===0) return;
+  const el = document.getElementById('ml-obs-'+mlObsCount);
+  if(el) el.remove();
+  mlObsCount--;
+  mlRefreshObsSelects();
+}
+
+function mlRefreshObsSelects(){
+  const f = document.getElementById('ml-obs-from');
+  const t = document.getElementById('ml-obs-to');
+  if(!f||!t) return;
+  const pf=f.value, pt=t.value;
+  f.innerHTML=''; t.innerHTML='';
+  for(let i=1;i<=mlObsCount;i++){
+    const name=(document.getElementById('ml-obs-name-'+i)||{}).value||'OBS'+i;
+    f.innerHTML+=`<option value="${i}">${name}</option>`;
+    t.innerHTML+=`<option value="${i}">${name}</option>`;
+  }
+  f.value=pf; t.value=pt;
+  if(mlObsCount>=2&&!pf){ f.value='1'; t.value='2'; }
+}
+
+/* ── Core computation ── */
+function mlComputePair(e1,n1,name1, e2,n2,name2){
+  const dE=e2-e1, dN=n2-n1;
+  const dist=Math.sqrt(dE*dE+dN*dN);
+  let wcb=Math.atan2(dE,dN)*RAD;
+  wcb=((wcb%360)+360)%360;
+  const back=((wcb+180)%360);
+  return{
+    from:name1, to:name2,
+    dE, dN, dist, wcb, back,
+    dms:wcbToDMS(wcb),
+    backDms:wcbToDMS(back),
+    quad:wcbToQuadrant(wcb)
+  };
+}
+
+function calcMissingLine(){
+  const mode = document.getElementById('ml-mode').value;
+  let pts = []; // [{name, e, n}]
+
+  if(mode==='coords'){
+    if(mlPtCount<2){alert('Add at least 2 points.');return;}
+    for(let i=1;i<=mlPtCount;i++){
+      const name=(document.getElementById('ml-pt-name-'+i)||{}).value||'PT'+i;
+      const e=parseFloat((document.getElementById('ml-pt-e-'+i)||{}).value);
+      const n=parseFloat((document.getElementById('ml-pt-n-'+i)||{}).value);
+      if(isNaN(e)||isNaN(n)){alert(`PT${i}: enter Easting and Northing.`);return;}
+      pts.push({name,e,n,idx:i});
+    }
+  } else {
+    // radial
+    const stE=parseFloat(document.getElementById('ml-st-e').value);
+    const stN=parseFloat(document.getElementById('ml-st-n').value);
+    if(isNaN(stE)||isNaN(stN)){alert('Enter station coordinates.');return;}
+    if(mlObsCount<2){alert('Add at least 2 observations.');return;}
+    for(let i=1;i<=mlObsCount;i++){
+      const name=(document.getElementById('ml-obs-name-'+i)||{}).value||'OBS'+i;
+      const d=parseFloat((document.getElementById('ml-obs-d-'+i)||{}).value)||0;
+      const m=parseFloat((document.getElementById('ml-obs-m-'+i)||{}).value)||0;
+      const s=parseFloat((document.getElementById('ml-obs-s-'+i)||{}).value)||0;
+      const dist=parseFloat((document.getElementById('ml-obs-dist-'+i)||{}).value);
+      if(isNaN(dist)){alert(`Obs ${i}: enter distance.`);return;}
+      const brg=dmsToDeg(d,m,s);
+      const brgRad=brg*DEG;
+      const e=stE+dist*Math.sin(brgRad);
+      const n=stN+dist*Math.cos(brgRad);
+      pts.push({name,e,n,idx:i,brg,dist});
+    }
+  }
+
+  // Selected pair
+  let fi,ti;
+  if(mode==='coords'){
+    fi=parseInt(document.getElementById('ml-from').value);
+    ti=parseInt(document.getElementById('ml-to').value);
+  } else {
+    fi=parseInt(document.getElementById('ml-obs-from').value);
+    ti=parseInt(document.getElementById('ml-obs-to').value);
+  }
+
+  if(fi===ti){alert('From and To must be different points.');return;}
+
+  const ptFrom=pts.find(p=>p.idx===fi);
+  const ptTo  =pts.find(p=>p.idx===ti);
+  if(!ptFrom||!ptTo){alert('Could not find selected points.');return;}
+
+  const r=mlComputePair(ptFrom.e,ptFrom.n,ptFrom.name, ptTo.e,ptTo.n,ptTo.name);
+
+  // Show single result
+  document.getElementById('ml-res-grid').innerHTML=`
+    <div class="result-item"><label>From</label><div class="val big">${r.from}</div></div>
+    <div class="result-item"><label>To</label><div class="val big">${r.to}</div></div>
+    <div class="result-item"><label>ΔEasting (m)</label><div class="val">${r.dE>=0?'+':''}${r.dE.toFixed(3)} m</div></div>
+    <div class="result-item"><label>ΔNorthing (m)</label><div class="val">${r.dN>=0?'+':''}${r.dN.toFixed(3)} m</div></div>
+    <div class="result-item"><label>Missing Line Distance</label><div class="val big" style="color:var(--green)">${r.dist.toFixed(4)} m</div></div>
+    <div class="result-item"><label>Bearing WCB (°)</label><div class="val big" style="color:var(--green)">${r.wcb.toFixed(6)}°</div></div>
+    <div class="result-item"><label>Bearing (DMS)</label><div class="val">${r.dms}</div></div>
+    <div class="result-item"><label>Quadrant Bearing</label><div class="val">${r.quad}</div></div>
+    <div class="result-item"><label>Back Bearing (WCB)</label><div class="val">${r.back.toFixed(6)}°</div></div>
+    <div class="result-item"><label>Back Bearing (DMS)</label><div class="val">${r.backDms}</div></div>
+    ${ptFrom.brg!==undefined?`<div class="result-item"><label>From — Obs Bearing</label><div class="val">${wcbToDMS(ptFrom.brg)}</div></div><div class="result-item"><label>From — Obs Distance</label><div class="val">${ptFrom.dist.toFixed(3)} m</div></div>`:''}
+    ${ptTo.brg!==undefined?`<div class="result-item"><label>To — Obs Bearing</label><div class="val">${wcbToDMS(ptTo.brg)}</div></div><div class="result-item"><label>To — Obs Distance</label><div class="val">${ptTo.dist.toFixed(3)} m</div></div>`:''}
+  `;
+  showResult('ml-result');
+
+  // Compute ALL pairs
+  _mlAllRows=[];
+  for(let a=0;a<pts.length;a++){
+    for(let b=a+1;b<pts.length;b++){
+      _mlAllRows.push(mlComputePair(pts[a].e,pts[a].n,pts[a].name, pts[b].e,pts[b].n,pts[b].name));
+    }
+  }
+
+  let bodyHtml='';
+  for(const row of _mlAllRows){
+    const isSelected=(row.from===ptFrom.name&&row.to===ptTo.name)||(row.from===ptTo.name&&row.to===ptFrom.name);
+    const hl=isSelected?'background:rgba(240,130,10,0.08);':'';
+    bodyHtml+=`<tr style="${hl}">
+      <td style="color:var(--accent2)">${row.from}</td>
+      <td style="color:var(--accent2)">${row.to}</td>
+      <td class="td-num">${row.dE>=0?'+':''}${row.dE.toFixed(3)}</td>
+      <td class="td-num">${row.dN>=0?'+':''}${row.dN.toFixed(3)}</td>
+      <td class="td-num" style="color:var(--green);font-weight:700">${row.dist.toFixed(4)}</td>
+      <td class="td-num">${row.wcb.toFixed(6)}°</td>
+      <td class="td-num">${row.dms}</td>
+      <td style="color:var(--muted);font-size:0.72rem">${row.quad}</td>
+      <td class="td-num">${row.backDms}</td>
+    </tr>`;
+  }
+  document.getElementById('ml-all-body').innerHTML=bodyHtml;
+  showResult('ml-table-result');
+}
+
+function mlCopyCSV(){
+  let csv='From,To,Delta E (m),Delta N (m),Distance (m),Bearing WCB (deg),Bearing DMS,Quadrant,Back Bearing DMS\n';
+  for(const r of _mlAllRows){
+    csv+=`${r.from},${r.to},${r.dE.toFixed(3)},${r.dN.toFixed(3)},${r.dist.toFixed(4)},${r.wcb.toFixed(6)},${r.dms},${r.quad},${r.backDms}\n`;
+  }
+  navigator.clipboard.writeText(csv).then(()=>{
+    const btn=document.querySelector('#ml-table-result .copy-btn');
+    if(btn){btn.textContent='✓ Copied!';setTimeout(()=>btn.textContent='⎘ Copy CSV',2000);}
+  });
+}
+
+function mlClear(){
+  document.getElementById('ml-pt-list').innerHTML='';
+  document.getElementById('ml-obs-list').innerHTML='';
+  mlPtCount=0; mlObsCount=0; _mlAllRows=[];
+  ['ml-result','ml-table-result'].forEach(id=>hideResult(id));
+  mlAddPoint(); mlAddPoint(); // start with 2 points ready
+}
+
+// Init with 2 points on load
+mlAddPoint(); mlAddPoint();
+
+function copyTable(){
+  const rows=window._roadRows||[];
+  const offL=window._roadOffL||0, offR=window._roadOffR||0;
+  let csv='Chainage,Type,IP,E Centreline,N Centreline,Bearing';
+  if(offL>0) csv+=',E Left,N Left';
+  if(offR>0) csv+=',E Right,N Right';
+  csv+='\n';
+  for(const r of rows){
+    csv+=`${r.ch.toFixed(3)},${r.type},${r.ip},${r.E.toFixed(3)},${r.N.toFixed(3)},${(((r.brg%360)+360)%360).toFixed(6)}`;
+    if(offL>0) csv+=`,${r.EL!=null?r.EL.toFixed(3):''},${r.NL!=null?r.NL.toFixed(3):''}`;
+    if(offR>0) csv+=`,${r.ER!=null?r.ER.toFixed(3):''},${r.NR!=null?r.NR.toFixed(3):''}`;
+    csv+='\n';
+  }
+  navigator.clipboard.writeText(csv).then(()=>{
+    const btn=document.querySelector('.copy-btn');
+    btn.textContent='✓ Copied!';setTimeout(()=>btn.textContent='⎘ Copy CSV',2000);
+  });
+}
+</script>
+</body>
+</html>
